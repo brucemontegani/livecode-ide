@@ -547,6 +547,9 @@ function revInternal__StackFiles
    set the itemdel to "."
    
    put item 1 of the version into tIDEVersion
+   -- OpenXTalk uses version 1.x scheme but is built from LiveCode 9.x codebase;
+   -- versioned stack files (e.g. .8.rev) reference LiveCode compatibility version
+   if tIDEVersion < 8 then put 9 into tIDEVersion
    repeat for each line tPath in tFolders
       repeat for each line tFile in files(tPath)
          if the last item of tFile is not among the items of "rev.livecode.livecodescript" then next repeat
@@ -2317,10 +2320,20 @@ private function revEnvironmentGuessRepositoryPath pEnginePath
    put "build-" & tPlatform & "-" & tProcessor into tBuildDir
    put tPlatform & "-" & tProcessor & "-bin" into tPackageDir
    put tPlatform & "-bin" into tAltPackageDir
-   
+
+   -- CMake build directories use build-{platform}-{mode} (e.g. build-mac-debug)
+   local tBuildDirDebug
+   local tBuildDirRelease
+   put "build-" & tPlatform & "-debug" into tBuildDirDebug
+   put "build-" & tPlatform & "-release" into tBuildDirRelease
+
    set the itemDelimiter to "/"
    if tBuildDir is among the items of pEnginePath then
       put item 1 to (itemOffset(tBuildDir,pEnginePath) - 1) of pEnginePath into tRepositoryPath
+   else if tBuildDirDebug is among the items of pEnginePath then
+      put item 1 to (itemOffset(tBuildDirDebug,pEnginePath) - 1) of pEnginePath into tRepositoryPath
+   else if tBuildDirRelease is among the items of pEnginePath then
+      put item 1 to (itemOffset(tBuildDirRelease,pEnginePath) - 1) of pEnginePath into tRepositoryPath
    else if tPackageDir is among the items of pEnginePath then
       put item 1 to (itemOffset(tPackageDir,pEnginePath) - 1) of pEnginePath into tRepositoryPath
    else if tAltPackageDir is among the items of pEnginePath then
